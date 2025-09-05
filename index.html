@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@2.3.8/dist/purify.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* --- Dark Theme (Default) --- */
+
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a202c;
+            /* bg-gray-800 */
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            /* bg-gray-600 */
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+            /* bg-gray-500 */
+        }
+
+        /* Styles for the rendered markdown preview */
+        .markdown-preview {
+            color: #d1d5db;
+            /* text-gray-300 */
+        }
+
+        .markdown-preview h1,
+        .markdown-preview h2,
+        .markdown-preview h3 {
+            border-bottom: 1px solid #4a5568;
+            /* border-gray-600 */
+            padding-bottom: 0.5em;
+            margin-top: 1.5em;
+            margin-bottom: 1em;
+            font-weight: 600;
+        }
+
+        .markdown-preview h1 {
+            font-size: 2.25em;
+        }
+
+        .markdown-preview h2 {
+            font-size: 1.875em;
+        }
+
+        .markdown-preview h3 {
+            font-size: 1.5em;
+        }
+
+        .markdown-preview p {
+            line-height: 1.7;
+            margin-bottom: 1em;
+        }
+
+        .markdown-preview a {
+            color: #60a5fa;
+            /* text-blue-400 */
+            text-decoration: underline;
+        }
+
+        .markdown-preview a:hover {
+            color: #93c5fd;
+            /* text-blue-300 */
+        }
+
+        .markdown-preview ul,
+        .markdown-preview ol {
+            padding-left: 2em;
+            margin-bottom: 1em;
+        }
+
+        .markdown-preview li {
+            margin-bottom: 0.5em;
+        }
+
+        .markdown-preview blockquote {
+            border-left: 4px solid #4a5568;
+            /* border-gray-600 */
+            padding-left: 1em;
+            margin: 1.5em 0;
+            color: #a0aec0;
+            /* text-gray-400 */
+            font-style: italic;
+        }
+
+        .markdown-preview code {
+            background-color: #2d3748;
+            /* bg-gray-700 */
+            color: #f7fafc;
+            /* text-gray-100 */
+            padding: 0.2em 0.4em;
+            margin: 0;
+            font-size: 85%;
+            border-radius: 6px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        .markdown-preview pre {
+            background-color: #1a202c;
+            /* bg-gray-800 */
+            border: 1px solid #4a5568;
+            /* border-gray-600 */
+            border-radius: 8px;
+            padding: 1em;
+            overflow-x: auto;
+            margin-bottom: 1em;
+        }
+
+        .markdown-preview pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .markdown-preview table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+        }
+
+        .markdown-preview th,
+        .markdown-preview td {
+            border: 1px solid #4a5568;
+            /* border-gray-600 */
+            padding: 0.75em;
+        }
+
+        .markdown-preview th {
+            background-color: #2d3748;
+            /* bg-gray-700 */
+            font-weight: 600;
+        }
+
+        .markdown-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 1em;
+            margin-bottom: 1em;
+        }
+
+        /* --- Light Theme --- */
+        html.light body {
+            background-color: #f3f4f6;
+            /* bg-gray-100 */
+            color: #1f2937;
+            /* text-gray-800 */
+        }
+
+        html.light header {
+            background-color: #ffffff;
+            border-bottom-color: #e5e7eb;
+            /* border-gray-200 */
+        }
+
+        html.light h1 {
+            color: #111827;
+            /* text-gray-900 */
+        }
+
+        html.light label {
+            color: #4b5563;
+            /* text-gray-600 */
+        }
+
+        html.light textarea,
+        html.light #html-preview {
+            background-color: #ffffff;
+            border-color: #d1d5db;
+            /* border-gray-300 */
+            color: #1f2937;
+            /* text-gray-800 */
+        }
+
+        html.light textarea::placeholder {
+            color: #9ca3af;
+            /* text-gray-400 */
+        }
+
+        html.light ::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            /* bg-gray-200 */
+        }
+
+        html.light ::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            /* bg-gray-400 */
+        }
+
+        html.light ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+            /* bg-gray-500 */
+        }
+
+        /* Light theme markdown preview styles */
+        html.light .markdown-preview {
+            color: #374151;
+            /* text-gray-700 */
+        }
+
+        html.light .markdown-preview h1,
+        html.light .markdown-preview h2,
+        html.light .markdown-preview h3 {
+            border-bottom-color: #d1d5db;
+            /* border-gray-300 */
+            color: #111827;
+            /* text-gray-900 */
+        }
+
+        html.light .markdown-preview a {
+            color: #2563eb;
+            /* text-blue-600 */
+        }
+
+        html.light .markdown-preview a:hover {
+            color: #1d4ed8;
+            /* text-blue-700 */
+        }
+
+        html.light .markdown-preview blockquote {
+            border-left-color: #d1d5db;
+            /* border-gray-300 */
+            color: #4b5563;
+            /* text-gray-600 */
+            background-color: #f9fafb;
+            /* bg-gray-50 */
+        }
+
+        html.light .markdown-preview code {
+            background-color: #e5e7eb;
+            /* bg-gray-200 */
+            color: #be123c;
+            /* text-pink-700 */
+        }
+
+        html.light .markdown-preview pre {
+            background-color: #f9fafb;
+            /* bg-gray-50 */
+            border-color: #e5e7eb;
+            /* border-gray-200 */
+        }
+
+        html.light .markdown-preview th,
+        html.light .markdown-preview td {
+            border-color: #d1d5db;
+            /* border-gray-300 */
+        }
+
+        html.light .markdown-preview th {
+            background-color: #f3f4f6;
+            /* bg-gray-100 */
+            color: #111827;
+            /* text-gray-900 */
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 flex flex-col h-full overflow-hidden">
+
+    <!-- Header Section -->
+    <header class="bg-gray-800 border-b border-gray-700 px-6 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center space-x-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="text-blue-400">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <line x1="10" y1="9" x2="8" y2="9"></line>
+            </svg>
+            <h1 class="text-xl font-semibold text-white">Markdown Live Preview</h1>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button id="themeToggleBtn"
+                class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center space-x-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="h-5 w-5">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span>Light Mode</span>
+            </button>
+            <button id="downloadHtmlBtn"
+                class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center space-x-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="h-5 w-5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download HTML</span>
+            </button>
+            <button id="openWindowBtn"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center space-x-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+                <span>Open Preview in New Window</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content: Editor and Preview Panes -->
+    <main class="flex-grow grid md:grid-cols-2 gap-4 p-4 overflow-hidden">
+        <!-- Markdown Input -->
+        <div class="flex flex-col h-full">
+            <label for="markdown-input" class="text-sm font-medium text-gray-400 mb-2">MARKDOWN INPUT</label>
+            <textarea id="markdown-input"
+                class="flex-grow w-full bg-gray-800 border border-gray-700 rounded-lg p-4 text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-y-auto"
+                placeholder="Paste your Markdown here... # Hello, World! 😄" autofocus></textarea>
+        </div>
+
+        <!-- HTML Preview -->
+        <div class="flex flex-col h-full">
+            <label for="html-preview" class="text-sm font-medium text-gray-400 mb-2">HTML PREVIEW</label>
+            <div id="html-preview"
+                class="markdown-preview flex-grow w-full bg-gray-800 border border-gray-700 rounded-lg p-4 overflow-y-auto">
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const markdownInput = document.getElementById('markdown-input');
+        const htmlPreview = document.getElementById('html-preview');
+        const openWindowBtn = document.getElementById('openWindowBtn');
+        const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+        const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg> <span>Light Mode</span>`;
+        const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <span>Dark Mode</span>`;
+
+        // Initial sample markdown
+        const initialMarkdown = `
+# Welcome to the Markdown Previewer! ✨
+
+This is a simple web app that lets you write Markdown on the left and see the rendered HTML on the right.
+
+## Features
+
+- **Live Preview:** Updates as you type.
+- **Modern UI:** Built with Tailwind CSS for a sleek, dark-themed interface.
+- **Light & Dark Mode:** Toggle between themes.
+- **Emoji Support:** Go ahead, try some! 🚀🎉💻
+- **New Window:** Pop the preview out into its own window.
+
+### Example Code Block
+
+\`\`\`javascript
+function greet(name) {
+  console.log(\`Hello, \${name}!\`);
+}
+greet('Developer');
+\`\`\`
+
+### Example List
+
+1. First item
+2. Second item
+3. Third item
+    - Nested item
+
+> This is a blockquote. It's great for quoting text from other sources.
+
+Made with ❤️ by an AI assistant.
+`;
+
+        // Function to update the preview
+        function updatePreview() {
+            const markdownText = markdownInput.value;
+            // Use DOMPurify to sanitize the HTML output from marked
+            const dirtyHtml = marked.parse(markdownText);
+            const cleanHtml = DOMPurify.sanitize(dirtyHtml);
+            htmlPreview.innerHTML = cleanHtml;
+        }
+
+        // Event listener for input changes
+        markdownInput.addEventListener('input', updatePreview);
+
+        function generateExportHtml() {
+            const isLightTheme = document.documentElement.classList.contains('light');
+            const themeClass = isLightTheme ? 'class="light"' : '';
+            const previewContent = htmlPreview.innerHTML;
+            const previewStyles = document.querySelector('style').innerHTML;
+
+            return `
+                <!DOCTYPE html>
+                <html lang="en" ${themeClass}>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Markdown Preview</title>
+                    <link rel="preconnect" href="https://fonts.googleapis.com">
+                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+                    <style>
+                        body { 
+                            font-family: 'Inter', sans-serif; 
+                            background-color: #111827; /* Dark mode default */
+                            color: #d1d5db; /* Dark mode default text */
+                            padding: 2rem;
+                        }
+                        ${previewStyles}
+                    </style>
+                </head>
+                <body>
+                    <div class="markdown-preview">
+                        ${previewContent}
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+
+        // Event listener for the "Open in New Window" button
+        openWindowBtn.addEventListener('click', () => {
+            const newWindow = window.open('', '_blank');
+            if (newWindow) {
+                newWindow.document.write(generateExportHtml());
+                newWindow.document.close();
+            } else {
+                alert('Popup blocked! Please allow popups for this site to open the preview in a new window.');
+            }
+        });
+
+        // Event listener for the "Download HTML" button
+        downloadHtmlBtn.addEventListener('click', () => {
+            const fullHtml = generateExportHtml();
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'markdown-preview.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // Event listener for the theme toggle button
+        themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('light');
+            const isLight = document.documentElement.classList.contains('light');
+            themeToggleBtn.innerHTML = isLight ? moonIcon : sunIcon;
+        });
+
+        // Initial render on page load
+        markdownInput.value = initialMarkdown;
+        updatePreview();
+
+    </script>
+</body>
+
+</html>
