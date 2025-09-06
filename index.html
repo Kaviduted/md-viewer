@@ -337,7 +337,7 @@
     <!-- Main Content: Editor and Preview Panes -->
     <main class="flex-grow grid md:grid-cols-2 gap-4 p-4 overflow-hidden">
         <!-- Markdown Input -->
-        <div class="flex flex-col h-full">
+        <div class="flex flex-col h-full min-h-0">
             <label for="markdown-input" class="text-sm font-medium text-gray-400 mb-2">MARKDOWN INPUT</label>
             <textarea id="markdown-input"
                 class="flex-grow w-full bg-gray-800 border border-gray-700 rounded-lg p-4 text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-y-auto"
@@ -345,7 +345,7 @@
         </div>
 
         <!-- HTML Preview -->
-        <div class="flex flex-col h-full">
+        <div class="flex flex-col h-full min-h-0">
             <label for="html-preview" class="text-sm font-medium text-gray-400 mb-2">HTML PREVIEW</label>
             <div id="html-preview"
                 class="markdown-preview flex-grow w-full bg-gray-800 border border-gray-700 rounded-lg p-4 overflow-y-auto">
@@ -482,5 +482,6 @@ Made with ❤️ by an AI assistant.
 
     </script>
 </body>
+
 
 </html>
